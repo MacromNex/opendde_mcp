@@ -1,0 +1,34 @@
+[
+  {
+    "name": "7st3_vhh_h3_design",
+    "modelSeeds": [101],
+    "sequences": [
+      {
+        "proteinChain": {
+          "sequence": "YMLDLQPETTDLYCGGGGSGGGGSGGGGSIQRTPKIQVYSRHPAENGKSNFLNCYVSGFHPSDIEVDLLKNGERIEKVEHSDLSFSKDWSFYLLYYTEFTPTEKDEYACRVNHVTLSQPKIVKWDRDMGGGGSGGGGSGGGGSGGGGSGSHSMRYFFTSVSRPGRGEPRFIAVGYVDDTQFVRFDSDAASQRMEPRAPWIEQEGPEYWDGETRKVKAHSQTHRVDLGTLRGCYNQSEAGSHTVQRMYGCDVGSDWRFLRGYHQYAYDGKDYIALKEDLRSWTAADMCAQTTKHKWEAAHVAEQLRAYLEGTCVEWLRRYLENGKETLQRTDAPKTHMTHHAVSDHEATLRCWALSFYPAEITLTWQRDGEDQTQDTELVETRPAGDGTFQKWAAVVVPSGQEQRYTCHVQHEGLPKPLTLRWEHHHHHH",
+          "count": 1,
+          "id": ["A"],
+          "pairedMsaPath": "./examples/data/constraint/msa/7st3/1/pairing.a3m",
+          "unpairedMsaPath": "./examples/data/constraint/msa/7st3/1/non_pairing.a3m"
+        }
+      },
+      {
+        "proteinChain": {
+          "sequence": "EVKLVESGGGLVQPGGSLRLSCAASGSIFSINTMGWYRQTPGKQRDLVADISSGGSTKYGDSVKGRFTISRDNTKNTVYLQMNSLKPEDTAVYYCXXXXXXXXXXWGQGTQVTVSS",
+          "count": 1,
+          "id": ["B"],
+          "unpairedMsaPath": "./examples/data/design/empty.a3m"
+        }
+      }
+    ],
+    "distance_constraint": {
+      "site": [
+        {
+          "source": [{"entity": 2}],
+          "site": [{"entity": 1, "positions": [69, 72]}],
+          "max_distance": 8.0
+        }
+      ]
+    }
+  }
+]

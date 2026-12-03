@@ -1,0 +1,120 @@
+{
+  "handshake_ok": true,
+  "tool_names": [
+    "get_job_status",
+    "get_job_result",
+    "get_job_log",
+    "cancel_job",
+    "list_jobs",
+    "predict_cofold_structure",
+    "predict_with_distance_constraint",
+    "preprocess_msa_and_templates",
+    "structure_to_json",
+    "submit_cofold_prediction",
+    "submit_distance_constraint_prediction",
+    "submit_tfg_antibody_antigen_docking",
+    "submit_binder_design",
+    "submit_msa_template_preprocessing",
+    "submit_structure_to_json"
+  ],
+  "calls": [
+    {
+      "tool": "structure_to_json",
+      "input": "examples/data/structures_cofold/7pzb.pdb",
+      "wall_seconds": 10.0,
+      "files": [
+        {
+          "path": "/mnt/data/done_projects/2026/BioMolMCP/NucleicMCP/tool-mcps/opendde_mcp/output/verify/uc6_json/7pzb.json",
+          "exists": true,
+          "size_bytes": 2192
+        }
+      ]
+    },
+    {
+      "tool": "predict_cofold_structure",
+      "input": "examples/data/cofold/protein_200.json (opendde_v2, sample 1, step 25, cycle 10)",
+      "wall_seconds": 35.0,
+      "files": [
+        {
+          "path": "/mnt/data/done_projects/2026/BioMolMCP/NucleicMCP/tool-mcps/opendde_mcp/output/verify/uc1_cofold/synthetic_protein_200/seed_101/predictions/synthetic_protein_200_full_data_sample_0.json",
+          "exists": true,
+          "size_bytes": 1945121
+        },
+        {
+          "path": "/mnt/data/done_projects/2026/BioMolMCP/NucleicMCP/tool-mcps/opendde_mcp/output/verify/uc1_cofold/synthetic_protein_200/seed_101/predictions/synthetic_protein_200_sample_0.cif",
+          "exists": true,
+          "size_bytes": 163454
+        },
+        {
+          "path": "/mnt/data/done_projects/2026/BioMolMCP/NucleicMCP/tool-mcps/opendde_mcp/output/verify/uc1_cofold/synthetic_protein_200/seed_101/predictions/synthetic_protein_200_summary_confidence_sample_0.json",
+          "exists": true,
+          "size_bytes": 705
+        }
+      ],
+      "metadata": {
+        "input_file": "/mnt/data/done_projects/2026/BioMolMCP/NucleicMCP/tool-mcps/opendde_mcp/examples/data/cofold/protein_200.json",
+        "command": [
+          "/mnt/data/done_projects/2026/BioMolMCP/NucleicMCP/tool-mcps/opendde_mcp/env/bin/opendde",
+          "pred",
+          "-i",
+          "/mnt/data/done_projects/2026/BioMolMCP/NucleicMCP/tool-mcps/opendde_mcp/examples/data/cofold/protein_200.json",
+          "-o",
+          "/mnt/data/done_projects/2026/BioMolMCP/NucleicMCP/tool-mcps/opendde_mcp/output/verify/uc1_cofold",
+          "-n",
+          "opendde_v2",
+          "--use_msa",
+          "false",
+          "--use_template",
+          "false",
+          "--use_rna_msa",
+          "false",
+          "--sample",
+          "1",
+          "--step",
+          "25",
+          "--cycle",
+          "10",
+          "--dtype",
+          "bf16",
+          "--device",
+          "auto"
+        ],
+        "opendde_root_dir": "/home/xux/Desktop/AgentMCP/NucleicMCP/tool-mcps/opendde_mcp/opendde_data",
+        "cuda_visible_devices": "0",
+        "returncode": 0,
+        "runtime_seconds": 34.45
+      }
+    },
+    {
+      "tool": "submit_cofold_prediction + get_job_status + get_job_result",
+      "input": "examples/data/cofold/protein_200.json (opendde_v2, sample 1, step 25, cycle 10)",
+      "wall_seconds": 40.0,
+      "files": [
+        {
+          "path": "/mnt/data/done_projects/2026/BioMolMCP/NucleicMCP/tool-mcps/opendde_mcp/output/verify/uc1_cofold_async/synthetic_protein_200/seed_101/predictions/synthetic_protein_200_full_data_sample_0.json",
+          "exists": true,
+          "size_bytes": 1946942
+        },
+        {
+          "path": "/mnt/data/done_projects/2026/BioMolMCP/NucleicMCP/tool-mcps/opendde_mcp/output/verify/uc1_cofold_async/synthetic_protein_200/seed_101/predictions/synthetic_protein_200_sample_0.cif",
+          "exists": true,
+          "size_bytes": 166796
+        },
+        {
+          "path": "/mnt/data/done_projects/2026/BioMolMCP/NucleicMCP/tool-mcps/opendde_mcp/output/verify/uc1_cofold_async/synthetic_protein_200/seed_101/predictions/synthetic_protein_200_summary_confidence_sample_0.json",
+          "exists": true,
+          "size_bytes": 708
+        }
+      ],
+      "job_id": "ec27020c",
+      "job_dir": "/home/xux/Desktop/AgentMCP/NucleicMCP/tool-mcps/opendde_mcp/jobs/ec27020c",
+      "job_dir_files": [
+        "job.log",
+        "metadata.json",
+        "result.json"
+      ]
+    }
+  ],
+  "async_path_verified": true,
+  "schema_problems": []
+}

@@ -1,0 +1,12 @@
+{
+  "_description": "Defaults for use_case_3_tfg_antibody_antigen_docking.py (TFG constraint-guided docking)",
+  "_source": "Extracted from examples/use_case_3_tfg_antibody_antigen_docking.py; enable_tf32 is false because TFG guidance gradients need the full FP32 mantissa",
+  "model_name": "opendde_v2",
+  "use_msa": "true",
+  "use_tfg_guidance": "true",
+  "enable_tf32": "false",
+  "seeds": "101",
+  "sample": 1,
+  "step": 25,
+  "cycle": 10
+}

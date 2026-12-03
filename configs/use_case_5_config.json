@@ -1,0 +1,10 @@
+{
+  "_description": "Defaults for use_case_5_msa_template_preprocessing.py (opendde msa/mt/prep)",
+  "_source": "Extracted from examples/use_case_5_msa_template_preprocessing.py; null database paths let OpenDDE auto-download into $OPENDDE_ROOT_DIR/search_database/",
+  "mode": "prep",
+  "seqres_database_path": null,
+  "ntrna_database_path": null,
+  "rfam_database_path": null,
+  "rna_central_database_path": null,
+  "nhmmer_n_cpu": null
+}

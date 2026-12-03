@@ -1,0 +1,11 @@
+{
+  "setup_commands": [
+    "(command -v mamba >/dev/null 2>&1 && mamba create -p ./env python=3.12 -y) || (command -v conda >/dev/null 2>&1 && conda create -p ./env python=3.12 -y) || (echo \"Warning: Neither mamba nor conda found, creating venv instead\" && python3 -m venv ./env)",
+    "./env/bin/pip install \"torch>=2.12.0,<2.16\"",
+    "./env/bin/pip install -e \"./repo/OpenDDE[gpu]\"",
+    "./env/bin/pip install loguru",
+    "./env/bin/pip install --force-reinstall --no-cache-dir fastmcp",
+    "./env/bin/pip install \"PyYAML==6.0.3\"",
+    "mamba install -p ./env -c bioconda -c conda-forge hmmer kalign2 zstd -y"
+  ]
+}

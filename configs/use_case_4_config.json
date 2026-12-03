@@ -1,0 +1,13 @@
+{
+  "_description": "Defaults for use_case_4_binder_design.py (masked-position backbone design)",
+  "_source": "Extracted from examples/use_case_4_binder_design.py; checkpoint null resolves to $OPENDDE_ROOT_DIR/checkpoint/opendde_v2_co.pt",
+  "model_name": "opendde_v2",
+  "checkpoint": null,
+  "use_msa": "true",
+  "sample": 5,
+  "step": 200,
+  "cycle": 10,
+  "seeds": null,
+  "dtype": "bf16",
+  "device": "auto"
+}

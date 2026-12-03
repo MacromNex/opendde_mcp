@@ -1,0 +1,14 @@
+{
+  "_description": "Defaults for use_case_1_cofold_predict.py (all-atom co-folding with `opendde pred`)",
+  "_source": "Extracted from examples/use_case_1_cofold_predict.py; sample/step are the example's fast demo settings, not the opendde CLI defaults (5 / 200)",
+  "model_name": "opendde_v2",
+  "use_msa": "false",
+  "use_template": "false",
+  "use_rna_msa": "false",
+  "sample": 1,
+  "step": 25,
+  "cycle": 10,
+  "seeds": null,
+  "dtype": "bf16",
+  "device": "auto"
+}

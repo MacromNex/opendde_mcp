@@ -1,0 +1,7 @@
+{
+  "_description": "Defaults for use_case_6_structure_to_json.py (PDB/CIF -> OpenDDE input JSON)",
+  "_source": "Extracted from examples/use_case_6_structure_to_json.py",
+  "altloc": "first",
+  "assembly_id": null,
+  "include_discont_poly_poly_bonds": false
+}
