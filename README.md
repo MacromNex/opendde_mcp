@@ -1,171 +1,140 @@
 # OpenDDE MCP
 
-Tooling environment for [OpenDDE](https://github.com/aurekaresearch/OpenDDE), an
-open-source, all-atom biomolecular foundation model for structure prediction,
-constraint-conditioned co-folding, and *de novo* binder/CDR backbone design.
+**All-atom co-folding, constraint-conditioned prediction, and backbone design via Docker**
 
-## Quick Start
+An MCP (Model Context Protocol) server wrapping [OpenDDE](https://github.com/aurekaresearch/OpenDDE) v2, a 1B-parameter all-atom biomolecular foundation model. Both v2 checkpoints (`opendde_v2.pt` for co-folding, `opendde_v2_co.pt` for design) and the reference data are baked into the image:
+- All-atom structure prediction and co-folding (protein, DNA, RNA, ligand, ion)
+- Distance-constraint conditioned prediction (site/pair bounds, ligand pockets)
+- Training-Free Guidance (TFG) constraint-guided docking, with constraint checking
+- Backbone design at masked polymer positions
+- MSA, template and RNA-MSA preprocessing (`opendde msa`/`mt`/`prep`)
+- PDB/CIF to OpenDDE input JSON conversion
+- Background job versions of every use case, plus job tracking
 
-### Prerequisites
+## Quick Start with Docker
 
-- Mamba or Conda (mamba used below — faster)
-- Python 3.12 (OpenDDE supports 3.12-3.14; 3.12 was used here)
-- An NVIDIA GPU for practical inference speed (verified on 2x A100-PCIE-40GB,
-  driver 580.173.02, CUDA 13.0); CPU/MPS also work but are much slower
+### Approach 1: Pull Pre-built Image from GitHub
+```bash
+docker pull ghcr.io/macromnex/opendde_mcp:latest
+claude mcp add opendde -- docker run -i --rm --user `id -u`:`id -g` --gpus all --ipc=host -v `pwd`:`pwd` ghcr.io/macromnex/opendde_mcp:latest
+```
 
-### Installation
+### Approach 2: Build Docker Image Locally
+```bash
+git clone https://github.com/MacromNex/opendde_mcp.git
+cd opendde_mcp
+docker build -t opendde_mcp:latest .
+claude mcp add opendde -- docker run -i --rm --user `id -u`:`id -g` --gpus all --ipc=host -v `pwd`:`pwd` opendde_mcp:latest
+```
 
-The following commands were tested and verified to work on this host:
+**Note:** Run from your project directory; `` `pwd` `` is mounted so the server can read your inputs and write outputs.
+Use absolute paths under that directory for input and output files.
+The image (~28 GB) includes both OpenDDE v2 checkpoints, the CCD reference data and the PDB seqres template database. The container sets `OPENDDE_ALLOWED_ROOTS=/` so tools accept paths in your mounted directory. Protein MSA search calls the public ColabFold MMseqs2 API, so the container needs outbound network access when `use_msa` is true.
+
+**Requirements:**
+- Docker with GPU support (`nvidia-docker` or Docker with NVIDIA runtime); the PyTorch build targets CUDA 13
+- Claude Code installed
+
+**About the Docker Flags:**
+- `-i` — Interactive mode for Claude Code
+- `--rm` — Automatically remove container after exit
+- `` --user `id -u`:`id -g` `` — Runs the container as your current user, so output files are owned by you (not root)
+- `--gpus all` — Grants access to all available GPUs
+- `--ipc=host` — Uses host IPC namespace for better performance
+- `-v` — Mounts your project directory so the container can access your data
+
+---
+
+## Verify Installation
+
+After adding the MCP server, you can verify it's working:
 
 ```bash
-# From the MCP root directory (this directory)
+# List registered MCP servers
+claude mcp list
 
-# Step 1: Create the conda environment
-mamba create -p ./env python=3.12 -y
-
-# Step 2: Install PyTorch matching OpenDDE's pyproject constraint (torch>=2.12.0,<2.16)
-./env/bin/pip install "torch>=2.12.0,<2.16"
-
-# Step 3: Install OpenDDE with the GPU extra (Linux x86_64 only; installs
-# opendde-kernel + cuequivariance and re-pins torch to the exact CUDA 13.0 build
-# those kernels were compiled against)
-cd repo/OpenDDE
-../../env/bin/pip install -e ".[gpu]"
-cd ../..
-
-# CPU-only alternative instead of step 3's GPU extra:
-#   ./env/bin/pip install -e ./repo/OpenDDE
-
-# Step 4: MCP-layer dependencies
-./env/bin/pip install loguru
-./env/bin/pip install --force-reinstall --no-cache-dir fastmcp
-
-# Step 5: Fix a transitive PyYAML bump pulled in by fastmcp's resolver
-# (opendde pins PyYAML==6.0.3 exactly)
-./env/bin/pip install "PyYAML==6.0.3"
-
-# Step 6: Bioinformatics tools used by `opendde msa`/`mt`/`prep` (not on PyPI)
-mamba install -p ./env -c bioconda -c conda-forge hmmer kalign2 zstd -y
+# You should see 'opendde' in the output
 ```
 
-Verify with:
+In Claude Code, you can now use all 15 OpenDDE tools:
+- `predict_cofold_structure` — Predict an all-atom structure, co-folding protein, DNA, RNA, ligand and ion entities
+- `predict_with_distance_constraint` — Predict a structure conditioned on distance constraints (site, pair, ligand pocket)
+- `preprocess_msa_and_templates` — Search MSAs, templates and RNA MSAs, writing an updated input JSON
+- `structure_to_json` — Convert PDB/CIF structures into OpenDDE inference input JSONs
+- `submit_cofold_prediction` — Submit an all-atom co-folding prediction as a background job
+- `submit_distance_constraint_prediction` — Submit a distance-constraint conditioned prediction as a background job
+- `submit_tfg_antibody_antigen_docking` — Submit Training-Free Guidance constraint-guided docking as a background job
+- `submit_binder_design` — Submit backbone design at masked positions as a background job
+- `submit_msa_template_preprocessing` — Submit MSA / template / RNA-MSA preprocessing as a background job
+- `submit_structure_to_json` — Submit PDB/CIF to OpenDDE input JSON conversion as a background job
+- `get_job_status` — Get the status of a submitted job
+- `get_job_result` — Get the result of a finished job
+- `get_job_log` — Get the tail of a job's log
+- `cancel_job` — Request cancellation of a running job
+- `list_jobs` — List submitted jobs, most recent first
 
-```bash
-./env/bin/opendde doctor
-```
+---
 
-This should report `torch.cuda.is_available: True`, `cuequivariance: usable`, and
-`Selected inference device for auto mode: cuda:0` on a CUDA host.
+## Next Steps
 
-### Runtime Data
+- **Detailed documentation**: See [detail.md](detail.md) for comprehensive guides on:
+  - Local setup with conda (alternative to Docker)
+  - Runtime data and checkpoint download
+  - Verified use cases and directory structure
+  - Known installation issues
 
-OpenDDE reads checkpoints and CCD metadata from `$OPENDDE_ROOT_DIR` (defaults to
-`~/.cache/opendde`). Download the common files and the two checkpoints used by the
-examples below (skips the ~90 GB RNA-MSA search databases, not needed unless you run
-`opendde prep`/`mt` on RNA inputs or want local template search beyond the small
-auto-downloaded `pdb_seqres` file):
+---
 
-```bash
-export OPENDDE_ROOT_DIR="$PWD/opendde_data"
-export OPENDDE_PYTHON="$PWD/env/bin/python"
-cd repo/OpenDDE
-bash scripts/download_opendde_data.sh --root "$OPENDDE_ROOT_DIR" --skip-search-database --checkpoint opendde_v2.pt
-bash scripts/download_opendde_data.sh --root "$OPENDDE_ROOT_DIR" --skip-common --skip-search-database --checkpoint opendde_v2_co.pt
-cd ../..
-```
+## Usage Examples
 
-This downloads ~4.7 GB total (`common/` metadata + both checkpoints, SHA-256 verified).
+Once registered, you can use the OpenDDE tools directly in Claude Code:
 
-### Running the examples
-
-Every example script needs `OPENDDE_ROOT_DIR` set, and the MSA/template preprocessing
-script additionally needs `hmmbuild`/`hmmsearch`/etc. on `PATH`:
-
-```bash
-export OPENDDE_ROOT_DIR="$PWD/opendde_data"
-export PATH="$PWD/env/bin:$PATH"
-```
-
-Then, from this directory:
-
-```bash
-./env/bin/python examples/use_case_1_cofold_predict.py \
-  --input examples/data/cofold/protein_200.json --use_msa false --sample 1 --step 25
-```
-
-## Verified Use Cases
-
-All six scripts were run end-to-end on this host's GPU (reduced `--step`/`--sample`
-for the smoke test; use the documented defaults, `--step 200 --sample 5`, for
-production runs). Details, inputs/outputs, and sources in
-[`reports/step3_use_cases.md`](reports/step3_use_cases.md).
-
-| Script | Description | Example Command |
-|--------|-------------|-----------------|
-| `examples/use_case_1_cofold_predict.py` | All-atom structure prediction / co-folding (protein, DNA, RNA, ligand, ion) | `python examples/use_case_1_cofold_predict.py --input examples/data/cofold/protein_200.json --use_msa false --sample 1 --step 25` |
-| `examples/use_case_2_distance_constraint.py` | Distance-constraint conditioned prediction (site/pair, ligand pocket) | `python examples/use_case_2_distance_constraint.py --sample 1 --step 25` |
-| `examples/use_case_3_tfg_antibody_antigen_docking.py` | TFG antibody-antigen constraint-guided docking (contact/epitope) + constraint checking | `python examples/use_case_3_tfg_antibody_antigen_docking.py --sample 1 --step 25 --check` |
-| `examples/use_case_4_binder_design.py` | De novo binder/CDR backbone design with masked positions (`opendde_v2_co`) | `python examples/use_case_4_binder_design.py --sample 1 --step 25` |
-| `examples/use_case_5_msa_template_preprocessing.py` | MSA/template/RNA-MSA preprocessing (`opendde prep`/`msa`/`mt`) | `python examples/use_case_5_msa_template_preprocessing.py --mode prep` |
-| `examples/use_case_6_structure_to_json.py` | Convert PDB/CIF structures to OpenDDE input JSON | `python examples/use_case_6_structure_to_json.py --input examples/data/structures_cofold/7pzb.pdb` |
-
-## Installed Packages
-
-Key packages installed in `./env` (see [`reports/step3_environment.md`](reports/step3_environment.md) for the full list):
-
-- torch==2.12.1+cu130 (GPU, bundled CUDA 13.0 runtime)
-- opendde==2.0.0, opendde-kernel==1.0.0, cuequivariance==0.13.0
-- rdkit==2025.9.6, biopython==1.88, biotite==1.6.0, scikit-learn==1.9.1
-- loguru==0.8.0, fastmcp==4.2.6, click==8.5.1, PyYAML==6.0.3
-
-Conda-installed system tools:
-
-- hmmer==3.4 (`hmmbuild`, `hmmsearch`, `nhmmer`, `hmmalign`)
-- kalign2==2.04, zstd==1.5.7
-
-## Directory Structure
+### Example 1: Co-folding a complex
 
 ```
-./
-├── README.md                     # This file
-├── env/                          # Main conda environment (Python 3.12)
-├── opendde_data/                 # OPENDDE_ROOT_DIR: common/ + checkpoint/ (not search_database/)
-├── src/                          # MCP server source code (later steps)
-├── examples/
-│   ├── use_case_1_cofold_predict.py
-│   ├── use_case_2_distance_constraint.py
-│   ├── use_case_3_tfg_antibody_antigen_docking.py
-│   ├── use_case_4_binder_design.py
-│   ├── use_case_5_msa_template_preprocessing.py
-│   ├── use_case_6_structure_to_json.py
-│   └── data/                     # Demo inputs (JSON jobs, precomputed MSAs, PDB/CIF)
-├── reports/
-│   ├── step3_environment.md
-│   └── step3_use_cases.md
-└── repo/OpenDDE/                 # Upstream OpenDDE repository (git clone)
+Run submit_cofold_prediction on /path/to/complex.json with out_dir /path/to/results/cofold/, use_msa true and step 25. Track the job until it completes and report pLDDT, pTM and ipTM.
 ```
+
+### Example 2: Constraint-conditioned prediction
+
+```
+Use predict_with_distance_constraint on /path/to/constrained.json, which carries a distance_constraint block, with out_dir /path/to/results/constraint/. Compare the confidence scores against an unconstrained run of the same complex.
+```
+
+### Example 3: From a deposited structure to a prediction
+
+```
+Convert /path/to/7pzb.pdb to an OpenDDE input JSON with structure_to_json, run preprocess_msa_and_templates on it with mode mt, then submit a co-folding prediction from the prepared input.
+```
+
+---
 
 ## Troubleshooting
 
-- **`FileNotFoundError: .../common/components.cif`**: `OPENDDE_ROOT_DIR` is unset or
-  points somewhere without the downloaded runtime data; export it before running
-  any `opendde` command.
-- **`Could not find 'hmmsearch' as an executable path or on PATH`**: add `./env/bin`
-  to `PATH`, or pass `--hmmsearch_binary_path`/`--hmmbuild_binary_path` explicitly
-  (`opendde mt`/`prep` need this; `opendde msa` does not).
-- **`pip's dependency resolver ... PyYAML` conflict**: harmless in isolation, but if
-  it recurs after reinstalling `fastmcp`, re-run `pip install "PyYAML==6.0.3"`.
-- **First `opendde mt`/`prep` call is slow**: it auto-downloads the ~220 MB
-  `pdb_seqres_2022_09_28.fasta` template database to
-  `$OPENDDE_ROOT_DIR/search_database/` on first use; subsequent calls reuse it.
-- **RNA MSA search (`opendde prep` on an RNA input) hangs or fails**: it needs the
-  NT-RNA/Rfam/RNAcentral databases (~90 GB combined), not downloaded on this host;
-  run `scripts/download_opendde_data.sh` without `--skip-search-database` first.
+**Docker not found?**
+```bash
+docker --version  # Install Docker if missing
+```
 
-## Notes
+**GPU not accessible?**
+- Ensure NVIDIA Docker runtime is installed
+- Check with `docker run --gpus all ubuntu nvidia-smi`
 
-- Single environment strategy: OpenDDE requires Python `>=3.12,<3.15`, already above
-  the `>=3.10` threshold, so no legacy build environment was needed.
-- Protein MSA search uses the public ColabFold MMseqs2 API (`api.colabfold.com`) by
-  default — no local sequence database required for that step; only template and
-  RNA-MSA search use local HMMER + databases.
+**Claude Code not found?**
+```bash
+# Install Claude Code
+npm install -g @anthropic-ai/claude-code
+```
+
+**Low confidence scores on a quick run?**
+- The defaults `use_msa false` and a low `step` are fast but much less accurate. For production runs set `use_msa true`, and use `step 200` for difficult targets.
+
+**RNA-MSA preprocessing fails?**
+- The RNA search databases (nt_rna, Rfam, RNAcentral; ~90 GB) are not baked into the image. For `mode prep` with an RNA chain, mount them and pass the `ntrna_database_path`, `rfam_database_path` and `rna_central_database_path` arguments. Protein MSA and template search (`mode msa`/`mt`) work without them.
+
+---
+
+## License
+
+- Code, tooling and `opendde_v1` weights: [Apache-2.0](https://github.com/aurekaresearch/OpenDDE/blob/main/LICENSE)
+- `opendde_v2` weights (baked into this image): [OpenDDE-v2 Community License](https://github.com/aurekaresearch/OpenDDE/blob/main/LICENSE-OpenDDE-v2.md). Free for research, internal R&D and drug discovery; **offering it as a hosted or public inference service requires a prior written agreement with Aureka**, and attribution/onward-transfer obligations apply to molecules it materially contributed to. Review the licence before publishing this image or exposing it as a service.
